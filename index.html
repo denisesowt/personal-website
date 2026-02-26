@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FComputer Engineering | The Hong Kong University of Science and Technology </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f7fafc;
+      --bg-alt: #ffffff;
+      --accent: #2563eb;          /* blue */
+      --accent-soft: rgba(37, 99, 235, 0.06);
+      --accent-2: #10b981;        /* green */
+      --accent-3: #f97316;        /* warm accent */
+      --text-main: #0f172a;
+      --text-muted: #6b7280;
+      --chip-bg: rgba(15, 23, 42, 0.03);
+      --border-soft: rgba(148, 163, 184, 0.35);
+      --card-bg: #ffffff;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.08);
+      --radius-xl: 22px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at top left, #e0f2fe 0, transparent 55%),
+    radial-gradient(circle at bottom right, #e0f2fe 0, transparent 55%),
+    #eef2ff; /* soft blue base */
+  color: var(--text-main);
+  scroll-behavior: smooth;
+}
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -10%;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(56, 189, 248, 0.16) 0, transparent 40%),
+        radial-gradient(circle at 90% 20%, rgba(129, 140, 248, 0.16) 0, transparent 45%);
+      pointer-events: none;
+      opacity: 0.9;
+      z-index: -1;
+      filter: blur(1px);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 16px 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.1fr);
+      gap: 32px;
+    }
+
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Left: hero + quick info */
+    .hero {
+      position: relative;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, #ffffff, #eff6ff);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      padding: 24px 24px 22px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.18) 0, transparent 45%),
+        radial-gradient(circle at 100% 0, rgba(251, 146, 60, 0.18) 0, transparent 55%);
+      opacity: 0.5;
+      mix-blend-mode: soft-light;
+      z-index: -1;
+    }
+
+    .hero-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .name-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      background: linear-gradient(90deg, rgba(219, 234, 254, 0.6), rgba(204, 251, 241, 0.6));
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #1d4ed8;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 32px);
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #0f172a, #1d4ed8, #0f766e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    /* Connect button */
+    .hero-connect {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .connect-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .connect-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(37, 99, 235, 0.8);
+      background: radial-gradient(circle at 0 0, rgba(191, 219, 254, 0.9), #ffffff);
+      color: var(--text-main);
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(191, 219, 254, 0.6), 0 10px 25px rgba(37, 99, 235, 0.25);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast), border-color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .connect-button span.dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #22c55e, #22c55e 40%, #22c55e 60%, #15803d 100%);
+      box-shadow: 0 0 9px rgba(34, 197, 94, 0.9);
+    }
+
+    .connect-button:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35);
+      background: radial-gradient(circle at 0 0, rgba(191, 219, 254, 1), #ffffff);
+    }
+
+    .connect-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 260px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+      padding: 10px 10px 9px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .connect-menu.open {
+      display: flex;
+    }
+
+    .connect-menu-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .connect-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .connect-item {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 7px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        box-shadow var(--transition-fast), border-color var(--transition-fast);
+      border: 1px solid transparent;
+      text-align: center;
+    }
+
+    .connect-item-main {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .connect-item-sub {
+      font-size: 9px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Individual colors per contact */
+    .connect-item.phone {
+      background: linear-gradient(135deg, #ecfdf3, #dcfce7);
+      border-color: rgba(22, 163, 74, 0.4);
+    }
+    .connect-item.phone:hover {
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .connect-item.email {
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      border-color: rgba(37, 99, 235, 0.4);
+    }
+    .connect-item.email:hover {
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .connect-item.linkedin {
+      background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+      border-color: rgba(79, 70, 229, 0.4);
+    }
+    .connect-item.linkedin:hover {
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .hero-body {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .hero-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero-connect {
+        align-items: flex-start;
+        width: 100%;
+      }
+      .hero-body {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .hero-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .hero-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .hero-highlight-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      background: linear-gradient(135deg, #e0f2fe, #eff6ff);
+      padding: 12px 13px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #1f2937;
+    }
+
+    .hero-highlight-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #1d4ed8;
+    }
+
+    .hero-highlight-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .hero-highlight-tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      background: rgba(219, 234, 254, 0.8);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
+    .tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #1f2937;
+    }
+
+    .contact-strip {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.7);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .contact-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: rgba(107, 114, 128, 0.95);
+    }
+
+    .contact-value {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    /* Right: sections column */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      border-radius: var(--radius-xl);
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(145deg, rgba(191, 219, 254, 0.5), transparent 40%),
+        linear-gradient(-145deg, rgba(224, 231, 255, 0.6), transparent 55%);
+      mix-blend-mode: soft-light;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: rgba(75, 85, 99, 0.96);
+    }
+
+    .card-underline {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.6), transparent);
+      opacity: 0.9;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(249, 250, 251, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #111827;
+    }
+
+    .exp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .exp-item {
+      padding: 8px 9px;
+      border-radius: 15px;
+      background: #f9fafb;
+      border: 1px solid rgba(209, 213, 219, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .exp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .exp-title {
+      font-weight: 600;
+      font-size: 12px;
+      color: #111827;
+    }
+
+    .exp-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .exp-bullets {
+      margin: 4px 0 0;
+      padding-left: 16px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .exp-bullets li {
+      margin-bottom: 2px;
+    }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto 22px;
+      padding: 0 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f9fafb;
+      border: 1px dashed rgba(148, 163, 184, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- LEFT: Hero / summary -->
+    <section class="hero">
+      <div class="hero-header">
+        <div class="hero-title-block">
+          <div class="name-tag">
+            <span>Computer Engineering · HKUST · PKU · KU</span>
+          </div>
+          <h1>So Wing Tung (Denise)</h1>
+          <p class="hero-subtitle">
+            Ambitious about quantitative trading, investment banking, consulting and software engineering.
+            Experienced across data analysis, trading, AI and ML with exposure to the Hospital Authority, J.P. Morgan,
+            Goldman Sachs, BlackRock Hong Kong and PwC.
+          </p>
+        </div>
+
+        <div class="hero-connect">
+          <div class="connect-label">Connect</div>
+          <div style="position: relative;">
+            <button class="connect-button" id="connectToggle" type="button">
+              <span class="dot"></span>
+              <span>Connect Here</span>
+            </button>
+            <div class="connect-menu" id="connectMenu">
+              <div class="connect-menu-label">Choose how to reach me</div>
+              <div class="connect-row">
+                <a class="connect-item phone" href="tel:+85259728007">
+                  <span class="connect-item-main">Call</span>
+                  <span class="connect-item-sub">(+852) 5972 8007</span>
+                </a>
+                <a class="connect-item email" href="mailto:wtsoae@connect.ust.hk">
+                  <span class="connect-item-main">Email</span>
+                  <span class="connect-item-sub">wtsoae@connect.ust.hk</span>
+                </a>
+                <a class="connect-item linkedin" href="https://www.linkedin.com/in/denise-so-02b18628a" target="_blank" rel="noreferrer">
+                  <span class="connect-item-main">LinkedIn</span>
+                  <span class="connect-item-sub">/denise-so-02b18628a</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-body">
+        <div>
+          <div class="hero-pill-row">
+            <span class="hero-pill">Quantitative Trading</span>
+            <span class="hero-pill">Investment Banking</span>
+            <span class="hero-pill">Consulting</span>
+            <span class="hero-pill">Software Engineering</span>
+          </div>
+
+          <div class="hero-highlight-card" style="margin-top: 14px;">
+            <div class="hero-highlight-title">Career Objective</div>
+            <div>
+              Seeking roles that offer opportunities for growth and meaningful challenges
+              in dynamic, high-impact environments at the intersection of finance, technology and strategy.
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="hero-highlight-card" style="background: linear-gradient(145deg, #e0f2fe, #eff6ff);">
+            <div class="hero-highlight-title">Technical Skills</div>
+            <div class="tag-row">
+              <span class="tag">Python</span>
+              <span class="tag">C++</span>
+              <span class="tag">Operating Systems</span>
+              <span class="tag">Embedded Systems</span>
+              <span class="tag">AI &amp; Machine Learning</span>
+              <span class="tag">Algorithms</span>
+              <span class="tag">FastAPI</span>
+              <span class="tag">LangChain</span>
+              <span class="tag">Langfuse</span>
+            </div>
+          </div>
+          <div class="hero-highlight-card" style="margin-top: 10px; background: linear-gradient(145deg, #ecfeff, #f9fafb);">
+            <div class="hero-highlight-title">Languages</div>
+            <div class="tag-row">
+              <span class="tag">Cantonese (Native)</span>
+              <span class="tag">English (Business Professional)</span>
+              <span class="tag">Mandarin (Business Professional)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-strip">
+        <div class="contact-item">
+          <span class="contact-label">Phone</span>
+          <span class="contact-value">(+852) 5972 8007</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Email</span>
+          <a class="contact-value" href="mailto:wtsoae@connect.ust.hk">wtsoae@connect.ust.hk</a>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">LinkedIn</span>
+          <a class="contact-value" href="https://www.linkedin.com/in/denise-so-02b18628a" target="_blank" rel="noreferrer">
+            /denise-so-02b18628a
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Skills, Education, Experience -->
+    <div class="right-col">
+      <!-- Skills -->
+      <section class="card">
+        <div class="card-inner">
+          <div class="card-header">
+            <div class="card-title">Skills</div>
+            <div class="card-underline"></div>
+          </div>
+
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">
+            A hybrid toolkit across software engineering, quantitative finance and business analytics.
+          </div>
+
+          <div style="margin-top: 8px;">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(75, 85, 99, 0.95);">
+              Technical
+            </div>
+            <div class="pill-list">
+              <span class="pill">Python</span>
+              <span class="pill">Python Frameworks &amp; Libraries</span>
+              <span class="pill">C++</span>
+              <span class="pill">Operating Systems</span>
+              <span class="pill">Embedded Systems</span>
+              <span class="pill">Artificial Intelligence</span>
+              <span class="pill">Machine Learning</span>
+              <span class="pill">Theory of Computation</span>
+              <span class="pill">Algorithms</span>
+              <span class="pill">FastAPI</span>
+              <span class="pill">LangChain</span>
+              <span class="pill">Langfuse</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(75, 85, 99, 0.95);">
+              Financial &amp; Business
+            </div>
+            <div class="pill-list">
+              <span class="pill">Mathematics for Modelling</span>
+              <span class="pill">Finance</span>
+              <span class="pill">TCA &amp; Market Impact Models</span>
+              <span class="pill">Algorithmic Trading</span>
+              <span class="pill">Volume Curve Modelling</span>
+              <span class="pill">Trading Strategies</span>
+              <span class="pill">Time Series Modelling</span>
+              <span class="pill">Portfolio &amp; Risk Management</span>
+              <span class="pill">Microsoft Office</span>
+              <span class="pill">Excel VBA</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Education -->
+      <section class="card">
+        <div class="card-inner">
+          <div class="card-header">
+            <div class="card-title">Education</div>
+            <div class="card-underline"></div>
+          </div>
+
+          <div class="exp-list">
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">The Hong Kong University of Science and Technology</div>
+                <div class="exp-meta">Sep 2022 – Present</div>
+              </div>
+              <div class="exp-meta">BEng in Computer Engineering &amp; Business</div>
+              <ul class="exp-bullets">
+                <li>HKSAR Government Scholarship Fund Reaching Out Award (ROA).</li>
+                <li>HKSAR Government Scholarship Fund — Endeavour Merit Award (EMA).</li>
+                <li>Deutsche Bank ✕ CareER Born To Be Scholarship.</li>
+                <li>Mrs. Hui Chang Ying – Yau Memorial Bursary Fund.</li>
+              </ul>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">Peking University</div>
+                <div class="exp-meta">Feb 2025 – Jun 2025</div>
+              </div>
+              <div class="exp-meta">Academic Exchange (Sponsored)</div>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">Korea University</div>
+                <div class="exp-meta">Jun 2023 – Aug 2023; Sep 2024 – Dec 2024</div>
+              </div>
+              <div class="exp-meta">Academic Exchange (Sponsored)</div>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">Good Hope School</div>
+                <div class="exp-meta">Sep 2015 – Jun 2022</div>
+              </div>
+              <div class="exp-meta">High School Diploma — Scholarship Recipient (2015 – 2022)</div>
+              <ul class="exp-bullets">
+                <li>Graduated Top 5 in class with a GPA of 4.0 in Year 1.</li>
+                <li>Completed Artificial Intelligence, Machine Learning, Artificial Neural Networks and Convolutional Neural Networks modules tailored for third-year students.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Experience -->
+      <section class="card">
+        <div class="card-inner">
+          <div class="card-header">
+            <div class="card-title">Experience</div>
+            <div class="card-underline"></div>
+          </div>
+
+          <div class="exp-list">
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">AllyCare Limitedy</div>
+                <div class="exp-meta">Feb 2025 – Jul 2025</div>
+              </div>
+              <div class="exp-meta">AI Engineering Intern</div>
+              <ul class="exp-bullets">
+              </ul>
+            </div>
+
+          <div class="exp-list">
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">Hospital Authority</div>
+                <div class="exp-meta">Jul 2025 – Aug 2025</div>
+              </div>
+              <div class="exp-meta">Temporary Executive Assistant III (IT Division, Summer Intern)</div>
+              <ul class="exp-bullets">
+                <li>Optimized backend request–response efficiency for an AI autofill project using LangChain and Langfuse, reducing latency by 20–30% in test runs.</li>
+                <li>Fine-tuned a Qwen3 0.6B model, boosting internal validation performance by ~85–90%.</li>
+                <li>Refactored and modularized 10+ React TypeScript UI components with Material UI, improving stability and reducing UI bugs.</li>
+                <li>Coordinated 10+ project management tasks for IT modernization projects using OpenProject and Scrum.</li>
+              </ul>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">Novasdyne</div>
+                <div class="exp-meta">Jul 2025 – Aug 2025</div>
+              </div>
+              <div class="exp-meta">Internship Programme</div>
+              <ul class="exp-bullets">
+                <li>Researched and developed 5+ pitch decks for AI agents and LLM tools targeting public examinations and robotics applications.</li>
+                <li>Reviewed major agent frameworks (e.g. Auto-GPT), performing scenario analyses across three operational use cases.</li>
+                <li>Converted Figma mockups into functional web pages using modern frontend frameworks and prototype web interfaces.</li>
+              </ul>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">Deloitte</div>
+                <div class="exp-meta">Jul 2025 – Present</div>
+              </div>
+              <div class="exp-meta">STEM Internship Programme (Remote)</div>
+              <ul class="exp-bullets">
+                <li>Reviewed 100+ rows of web server logs to detect brute-force attempts and off-hours access for incident triage.</li>
+                <li>Correlated usernames, timestamps and request types to identify suspicious activity and report incidents.</li>
+                <li>Cleaned and normalized CPU load and memory usage datasets using pivot tables and conditional logic.</li>
+                <li>Designed three interactive Tableau dashboards to visualize operational KPIs.</li>
+                <li>Standardized datasets across up to 10 inconsistent sources, programmatically resolving missing and duplicated records.</li>
+              </ul>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">Oakcean Capital Limited &amp; AQA</div>
+                <div class="exp-meta">Jul 2025 – Present</div>
+              </div>
+              <div class="exp-meta">Quantitative Trading &amp; Summer Analyst Programme</div>
+              <ul class="exp-bullets">
+                <li>Stored and processed 5+ years of historical daily equity trading data from the SSE into a database for research and strategy testing.</li>
+                <li>Built data infrastructure for large-scale intraday time series datasets (~1M data points) to support model development.</li>
+                <li>Implemented the power method in C++ integrated with Python, accelerating SVD computations by 2× vs Python-only.</li>
+                <li>Researched US stocks (NASDAQ, NYSE) and interest rate instruments, contributing insights to strategy development.</li>
+              </ul>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">Latent Links Limited</div>
+                <div class="exp-meta">Jan 2024 – Jan 2024</div>
+              </div>
+              <div class="exp-meta">Data Analyst &amp; Digital Marketing Assistant</div>
+              <ul class="exp-bullets">
+                <li>Owned a regional market analysis project (team of 3) for virtual postgraduate degrees in Asia–Pacific.</li>
+                <li>Evaluated ROI across 5+ marketing initiatives and recommended optimized campaign allocation.</li>
+                <li>Conducted competitor benchmarking across 10+ education providers using Statista data.</li>
+                <li>Submitted analysis to senior management, adopted directly in conferences with overseas universities.</li>
+                <li>Awarded Student Representative of Internship Sharing Experience with Best Video and Best Sharing Award.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Extracurricular -->
+      <section class="card">
+        <div class="card-inner">
+          <div class="card-header">
+            <div class="card-title">Extracurricular &amp; Insight Experiences</div>
+            <div class="card-underline"></div>
+          </div>
+
+          <div class="exp-list">
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">PwC | PwC Consulting Day</div>
+                <div class="exp-meta">Aug 2025</div>
+              </div>
+              <ul class="exp-bullets">
+                <li>Selected as one of 300 out of 1000 participants across Hong Kong for data analytics &amp; AI consulting workshops.</li>
+                <li>Completed a technology consultant job simulation, building interview guides, user stories and MVP roadmaps.</li>
+                <li>Delivered a summary presentation to PwC consultants and recognized as the best team in consulting frameworks.</li>
+              </ul>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">Goldman Sachs | Engineering Insight Day</div>
+                <div class="exp-meta">Aug 2025</div>
+              </div>
+              <ul class="exp-bullets">
+                <li>Joined a two-day Engineering Division insight programme with 100+ shortlisted top students globally (Class of 2026–2028).</li>
+                <li>Attended technical panels and workshops on internal platform architecture and software development in finance.</li>
+              </ul>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">J.P. Morgan | APAC Finance for Non-Finance Programme</div>
+                <div class="exp-meta">May 2024</div>
+              </div>
+              <ul class="exp-bullets">
+                <li>Shortlisted as a final participant to evaluate multiple financial articles and apply econometric techniques to payment processing and ETF trends.</li>
+              </ul>
+            </div>
+
+            <div class="exp-item">
+              <div class="exp-header">
+                <div class="exp-title">BlackRock Hong Kong | Insight Experience</div>
+                <div class="exp-meta">May 2024</div>
+              </div>
+              <ul class="exp-bullets">
+                <li>Selected for a competitive investment simulation as one of 50 final participants across Hong Kong universities.</li>
+                <li>Applied portfolio management techniques and risk models to evaluate 10+ investment opportunities and asset valuations.</li>
+                <li>Designed a multi-asset portfolio allocation balancing risk and return, presenting findings to BlackRock analysts.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById("connectToggle");
+      const menu = document.getElementById("connectMenu");
+
+      if (!toggle || !menu) return;
+
+      toggle.addEventListener("click", function (e) {
+        e.stopPropagation();
+        menu.classList.toggle("open");
+      });
+
+      document.addEventListener("click", function () {
+        menu.classList.remove("open");
+      });
+
+      menu.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+    })();
+  </script>
+</body>
+</html>
